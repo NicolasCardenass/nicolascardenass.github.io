@@ -31,7 +31,7 @@ export const projects: readonly Project[] = [
       pt: "Converse com seus documentos: envie PDFs e faça perguntas respondidas por um LLM, com busca semântica (RAG) e citação das fontes.",
     },
     tags: ["AI", "Python", "FastAPI", "Next.js"],
-    status: "in-progress",
+    status: "completed",
   },
   {
     slug: "finflow",
@@ -41,7 +41,7 @@ export const projects: readonly Project[] = [
       pt: "Gerenciador de finanças pessoais com contas, orçamentos e relatórios: API REST, painel web e aplicativo mobile.",
     },
     tags: ["Full-stack", "NestJS", "PostgreSQL", "Mobile"],
-    status: "planned",
+    status: "in-progress",
   },
   {
     slug: "ai-agent-api",
