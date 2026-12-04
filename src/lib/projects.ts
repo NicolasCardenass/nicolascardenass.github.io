@@ -37,11 +37,11 @@ export const projects: readonly Project[] = [
     slug: "finflow",
     title: "FinFlow",
     description: {
-      en: "Personal finance manager with accounts, budgets and reports: REST API, web dashboard and a mobile app.",
-      pt: "Gerenciador de finanças pessoais com contas, orçamentos e relatórios: API REST, painel web e aplicativo mobile.",
+      en: "Personal finance manager with accounts, budgets, reports and bank statement import: NestJS API, Next.js dashboard and an Expo mobile app sharing one set of validation rules.",
+      pt: "Gerenciador de finanças pessoais com contas, orçamentos, relatórios e importação de extratos: API em NestJS, painel em Next.js e app mobile em Expo com as mesmas regras de validação.",
     },
-    tags: ["Full-stack", "NestJS", "PostgreSQL", "Mobile"],
-    status: "in-progress",
+    tags: ["Full-stack", "NestJS", "Next.js", "PostgreSQL", "Mobile"],
+    status: "completed",
   },
   {
     slug: "ai-agent-api",
@@ -51,7 +51,7 @@ export const projects: readonly Project[] = [
       pt: "Agente de LLM que planeja e usa ferramentas (clima, câmbio, notas, calculadora), com streaming e rastreamento de cada passo.",
     },
     tags: ["AI", "Python", "FastAPI", "API"],
-    status: "planned",
+    status: "in-progress",
   },
   {
     slug: "realtime-chat",
