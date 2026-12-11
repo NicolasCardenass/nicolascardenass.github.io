@@ -47,11 +47,11 @@ export const projects: readonly Project[] = [
     slug: "ai-agent-api",
     title: "AI Agent API",
     description: {
-      en: "LLM agent that plans and calls tools (weather, currency, notes, calculator) with streaming and step tracing.",
-      pt: "Agente de LLM que planeja e usa ferramentas (clima, câmbio, notas, calculadora), com streaming e rastreamento de cada passo.",
+      en: "LLM agent API that picks and calls tools (weather, currency, notes, calculator) with OpenAI or Anthropic, streams every step over SSE and measures tool-selection accuracy.",
+      pt: "API de agente de LLM que escolhe e usa ferramentas (clima, câmbio, notas, calculadora) com OpenAI ou Anthropic, transmite cada passo via SSE e mede a precisão na escolha de ferramentas.",
     },
-    tags: ["AI", "Python", "FastAPI", "API"],
-    status: "in-progress",
+    tags: ["AI", "LLM Agents", "Python", "FastAPI"],
+    status: "completed",
   },
   {
     slug: "realtime-chat",
@@ -61,7 +61,7 @@ export const projects: readonly Project[] = [
       pt: "Chat em tempo real com salas, presença, indicador de digitação e confirmação de leitura, escalado horizontalmente com Redis.",
     },
     tags: ["Full-stack", "WebSockets", "Redis", "Mobile"],
-    status: "planned",
+    status: "in-progress",
   },
   {
     slug: "atp-pl4-toolkit",
