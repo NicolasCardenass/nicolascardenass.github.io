@@ -57,11 +57,11 @@ export const projects: readonly Project[] = [
     slug: "realtime-chat",
     title: "Realtime Chat",
     description: {
-      en: "Real-time chat with rooms, presence, typing indicators and read receipts, scaled horizontally with Redis.",
-      pt: "Chat em tempo real com salas, presença, indicador de digitação e confirmação de leitura, escalado horizontalmente com Redis.",
+      en: "Real-time chat with rooms, presence, typing indicators, read receipts and an offline outbox, running as two server replicas behind nginx and coordinated through Redis.",
+      pt: "Chat em tempo real com salas, presença, indicador de digitação, confirmação de leitura e fila offline, rodando em duas réplicas do servidor atrás do nginx, coordenadas pelo Redis.",
     },
-    tags: ["Full-stack", "WebSockets", "Redis", "Mobile"],
-    status: "in-progress",
+    tags: ["Full-stack", "WebSockets", "Redis", "Docker"],
+    status: "completed",
   },
   {
     slug: "atp-pl4-toolkit",
@@ -71,7 +71,7 @@ export const projects: readonly Project[] = [
       pt: "Pacote Python e CLI para ler resultados de simulações do ATP/ATPDraw, calcular métricas de transitórios e plotar formas de onda.",
     },
     tags: ["Python", "CLI", "Engineering", "Data"],
-    status: "planned",
+    status: "in-progress",
   },
   {
     slug: "transient-ai",
