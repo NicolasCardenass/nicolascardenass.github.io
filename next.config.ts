@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
     // GitHub Pages has no image optimization server.
     unoptimized: true,
   },
+  experimental: {
+    // One 404 page for the whole site: with a root layout per language, there is no shared one
+    // for `not-found.tsx` to use.
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

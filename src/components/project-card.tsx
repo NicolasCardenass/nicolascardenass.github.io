@@ -1,12 +1,6 @@
 import { ExternalLink } from "@/components/external-link";
-import type { Dictionary, Locale } from "@/lib/i18n";
-import { repoUrl, type Project, type ProjectStatus } from "@/lib/projects";
-
-const statusStyles: Record<ProjectStatus, string> = {
-  completed: "border-emerald-500/40 text-emerald-700 dark:text-emerald-400",
-  "in-progress": "border-accent/40 text-accent",
-  planned: "border-border text-muted",
-};
+import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { repoUrl, tagLabel, type Project } from "@/lib/projects";
 
 type ProjectCardProps = {
   project: Project;
@@ -15,41 +9,33 @@ type ProjectCardProps = {
   newTabHint: string;
 };
 
+/** Row of the project list. The busbar links to it by the project's slug. */
 export function ProjectCard({ project, locale, labels, newTabHint }: ProjectCardProps) {
   return (
-    <article className="group border-border bg-surface hover:border-foreground/30 focus-within:ring-accent relative flex h-full flex-col rounded-2xl border p-6 transition-colors focus-within:ring-2">
-      <div className="flex items-start justify-between gap-4">
-        <h3 className="text-lg font-semibold">
-          <ExternalLink
-            href={repoUrl(project)}
-            newTabHint={newTabHint}
-            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none"
-          >
-            {project.title}
-          </ExternalLink>
-        </h3>
-        <span
-          className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${statusStyles[project.status]}`}
-        >
+    <article
+      id={project.slug}
+      data-project={project.slug}
+      className="border-line target:border-accent grid scroll-mt-4 gap-x-8 gap-y-3 border-t py-6 target:border-t-3 md:grid-cols-[13rem_minmax(0,1fr)] md:py-8 lg:grid-cols-[17rem_minmax(0,1fr)_12.5rem] lg:gap-x-12"
+    >
+      <div>
+        <h3 className="title text-xl">{project.title}</h3>
+        <p data-status={project.status} className="text-muted mt-2 flex items-center gap-2 text-sm">
+          <span className="breaker breaker-sm" />
           {labels.status[project.status]}
-        </span>
+        </p>
       </div>
-      <p className="text-muted mt-3 flex-1 text-sm leading-relaxed">
-        {project.description[locale]}
-      </p>
-      <ul className="mt-5 flex flex-wrap gap-2" aria-label={labels.technologies}>
-        {project.tags.map((tag) => (
-          <li key={tag} className="text-muted font-mono text-xs">
-            #{tag.toLowerCase().replace(/\s+/g, "-")}
-          </li>
-        ))}
-      </ul>
-      <span className="text-accent mt-5 inline-flex items-center gap-1 text-sm font-medium">
-        {labels.viewRepository}
-        <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
-          →
-        </span>
-      </span>
+      <p className="max-w-short">{project.description[locale]}</p>
+      <div className="text-sm md:col-start-2 lg:col-start-auto">
+        <p className="text-muted">{project.tags.map((tag) => tagLabel(tag, locale)).join(", ")}</p>
+        <ExternalLink
+          href={repoUrl(project)}
+          newTabHint={newTabHint}
+          className="text-accent font-strong mt-2 inline-block py-1 text-base underline"
+        >
+          {labels.viewRepository}{" "}
+          <span className="sr-only">{format(labels.ofProject, { title: project.title })}</span>
+        </ExternalLink>
+      </div>
     </article>
   );
 }

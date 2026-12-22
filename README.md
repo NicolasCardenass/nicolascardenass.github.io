@@ -11,7 +11,10 @@ published as a static site on GitHub Pages, in English and Brazilian Portuguese.
 
 **Live site:** <https://nicolascardenass.github.io> · [Versão em português](https://nicolascardenass.github.io/pt/)
 
-![Portfolio home page in dark theme](./docs/screenshot-dark.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshot-dark.png" />
+  <img src="./docs/screenshot-light.png" alt="Home page: the name on a busbar, with one feeder per project showing its status" />
+</picture>
 
 ## Features
 
@@ -21,29 +24,21 @@ published as a static site on GitHub Pages, in English and Brazilian Portuguese.
   choice and applies it before the first paint (no flash of the wrong theme).
 - **Two languages** — English at `/` and Portuguese at `/pt/`, each a separate static page with the
   correct `lang`, canonical URL and `hreflang` alternates.
-- **Filterable projects** — project cards with status badges and a tag filter.
+- **Projects as a single-line diagram** — the name sits on a busbar and each project is a feeder with
+  its own color and a breaker that shows its status: closed when completed, half when in progress,
+  open when planned. The status is always written next to it.
+- **Filterable projects** — the full list can be narrowed to AI, full-stack or engineering.
 - **Accessible** — semantic HTML, skip link, keyboard-friendly mobile menu, visible focus styles,
-  `prefers-reduced-motion` support. CI runs axe-core on both language pages, in both themes, and
-  fails on any violation.
-- **SEO-ready** — metadata, Open Graph/Twitter cards with a generated preview image, sitemap and
-  robots.txt.
+  `prefers-reduced-motion` support. CI runs axe-core on both language pages and the 404 page, in
+  both themes, and fails on any violation.
+- **SEO-ready** — metadata, Open Graph/Twitter cards with a preview image drawn from the project
+  data, sitemap and robots.txt.
 - **Tested and automated** — unit and component tests, plus CI on every push and automatic
   deployment from `main`.
 
-<table>
-  <tr>
-    <td><img src="./docs/screenshot-light.png" alt="Home page in light theme" /></td>
-    <td><img src="./docs/screenshot-projects.png" alt="Projects section with tag filter" /></td>
-  </tr>
-  <tr>
-    <td align="center">Light theme</td>
-    <td align="center">Projects with tag filter</td>
-  </tr>
-</table>
+![Project list with its four filters](./docs/screenshot-projects.png)
 
-<p align="center">
-  <img src="./docs/screenshot-mobile.png" alt="Portuguese version on a mobile screen" width="260" />
-</p>
+![Portuguese version on a phone: home page, project list and dark theme](./docs/screenshot-mobile.png)
 
 ## Tech stack
 
@@ -51,7 +46,8 @@ published as a static site on GitHub Pages, in English and Brazilian Portuguese.
 | --------- | ---------------------------------------------------------------------- |
 | Framework | [Next.js](https://nextjs.org/) 16 (App Router, `output: "export"`)     |
 | Language  | TypeScript (strict mode)                                               |
-| Styling   | Tailwind CSS v4, CSS custom properties as design tokens, Fontsource    |
+| Styling   | Tailwind CSS v4, CSS custom properties as design tokens                |
+| Fonts     | Archivo and Red Hat Mono, self-hosted through Fontsource               |
 | Testing   | Vitest, React Testing Library, user-event, jsdom, Playwright, axe-core |
 | Quality   | ESLint (Next.js config), Prettier, `tsc --noEmit`                      |
 | CI/CD     | GitHub Actions, GitHub Pages                                           |
@@ -65,17 +61,18 @@ flowchart LR
         i18n[i18n/<br/>en.ts · pt.ts]
         projects[projects.ts<br/>projects & filters]
         skills[skills.ts]
+        tokens[tokens.ts<br/>colors from tokens.css]
     end
 
     subgraph Routes["src/app (routes)"]
         en["(en)/ → /"]
         pt["(pt)/pt/ → /pt/"]
-        meta[sitemap · robots<br/>icon · og.png]
+        meta[sitemap · robots<br/>icon · og.png · 404]
     end
 
     subgraph UI["src/components"]
         root[RootDocument<br/>html, header, footer]
-        home[HomePage<br/>sections]
+        home[HomePage<br/>sections, Busbar]
         client[Client components<br/>ThemeToggle · MobileNav · ProjectGrid]
     end
 
@@ -99,7 +96,8 @@ src/
 ├── app/
 │   ├── (en)/            # English root layout and page → /
 │   ├── (pt)/pt/         # Portuguese root layout and page → /pt/
-│   ├── og.png/          # Social preview image rendered at build time
+│   ├── og.png/          # Social preview image rendered at build time, and its fonts
+│   ├── global-not-found.tsx  # 404 page, in both languages
 │   ├── icon.svg         # Favicon
 │   ├── robots.ts
 │   └── sitemap.ts
@@ -110,8 +108,13 @@ src/
 │   ├── projects.ts      # Project data and pure filter helpers
 │   ├── skills.ts
 │   ├── site.ts          # Name, links and URLs
-│   └── theme.ts         # Theme storage key and pre-paint script
-├── styles/globals.css   # Tailwind, design tokens, global styles
+│   ├── theme.ts         # Theme storage key and pre-paint script
+│   └── tokens.ts        # Reads colors from tokens.css at build time
+├── styles/
+│   ├── tokens.css       # Design tokens: colors, type, space, strokes
+│   ├── busbar.css       # The single-line diagram
+│   ├── font-fallback.css  # Arial with Archivo's measurements, until the font loads
+│   └── globals.css      # Tailwind theme and shared styles
 └── test/setup.ts
 
 e2e/a11y.test.ts         # axe-core check of the exported site
@@ -124,15 +127,25 @@ e2e/a11y.test.ts         # axe-core check of the exported site
   features (API routes, image optimization), which this site does not need.
 - **Theme applied before hydration.** A tiny inline script in `<head>` reads `localStorage` (or the
   system preference) and sets `data-theme` on `<html>` before the page is painted. Colors are CSS
-  variables keyed on that attribute, so components never hard-code a color.
+  variables, so components never hard-code one.
+- **Each color written once.** `tokens.css` uses `light-dark(light, dark)`. That function needs a
+  browser from 2024 on, but the build compiles it to plain custom properties, so older browsers get
+  the same colors and no hand-written fallback is needed. The default Tailwind palette is cleared:
+  a class for a color outside the tokens does not compile to anything.
+- **The busbar is data.** Adding a project to `projects.ts`, or changing its status, updates the
+  diagram, the list and the social preview image. A new project is drawn in ink until it gets an
+  `--accent-<repository>` color in `tokens.css`. The diagram is a list of links with text, so
+  screen readers get the same information.
+- **Text that does not move when the font loads.** Until Archivo arrives, the page uses Arial scaled
+  to Archivo's measurements, with one ratio per text width, so lines break in the same places.
 - **One static page per language.** Instead of detecting the language in the browser, each locale is
   generated at its own URL with its own root layout. This avoids a flash of the wrong language and
   lets search engines index both versions correctly.
 - **Serializable dictionaries.** Text templates use `{placeholder}` strings instead of functions, so
   dictionaries can be passed from Server Components to Client Components.
-- **Pure logic, tested separately.** Filtering and tag collection are pure functions with their own
-  unit tests; components are tested through accessible roles and names, the way users interact with
-  them.
+- **Pure logic, tested separately.** Filtering and choosing the filters are pure functions with
+  their own unit tests; components are tested through accessible roles and names, the way users
+  interact with them.
 - **Real `.png` for the social image.** The Open Graph image is served from an `og.png` route so
   static hosts send the correct content type.
 
@@ -169,7 +182,7 @@ npm run test:coverage    # with coverage report in coverage/
 ```
 
 Tests cover the project helpers and data integrity, dictionary parity between languages, the project
-filter (including the Portuguese version), the theme toggle and the mobile menu.
+filter (including the Portuguese version), the busbar, the theme toggle and the mobile menu.
 
 ### Accessibility check
 
@@ -180,9 +193,9 @@ npm run test:a11y
 ```
 
 This opens the exported site in Chromium and runs the default axe-core rules, color contrast
-included, on `/` and `/pt/` in the light and dark themes, at desktop and mobile widths. It checks
-the pages as they load, not the open mobile menu or the 404 page. To use a Chromium that is already
-installed, set `CHROMIUM_PATH` to its executable.
+included, on `/`, `/pt/` and the 404 page in the light and dark themes, at desktop and mobile
+widths, and on the open mobile menu. To use a Chromium that is already installed, set
+`CHROMIUM_PATH` to its executable.
 
 ## Deployment
 
@@ -211,7 +224,8 @@ Portfólio pessoal de **Nicolas Cardenas**, feito com Next.js, TypeScript e Tail
 como site estático no GitHub Pages, em inglês (`/`) e português (`/pt/`).
 
 **Principais recursos:** tema claro/escuro sem "piscar", duas versões de idioma geradas no build,
-filtro de projetos por tag, acessibilidade verificada com axe-core no CI, SEO com imagem de prévia
+projetos desenhados como um diagrama unifilar (um ramal por projeto, com a situação de cada um),
+filtro de projetos por área, acessibilidade verificada com axe-core no CI, SEO com imagem de prévia
 para redes sociais, testes automatizados com Vitest e Testing Library, CI e deploy automático com
 GitHub Actions.
 

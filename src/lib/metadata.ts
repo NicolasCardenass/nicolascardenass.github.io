@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getDictionary, htmlLang, locales, localePath, ogLocale, type Locale } from "./i18n";
 import { ogImage } from "./og";
 import { site } from "./site";
+import { colorToken } from "./tokens";
 
 export function buildMetadata(locale: Locale): Metadata {
   const dict = getDictionary(locale);
@@ -55,9 +56,11 @@ export function buildMetadata(locale: Locale): Metadata {
   };
 }
 
+const ground = colorToken("ground");
+
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: ground.light },
+    { media: "(prefers-color-scheme: dark)", color: ground.dark },
   ],
 };

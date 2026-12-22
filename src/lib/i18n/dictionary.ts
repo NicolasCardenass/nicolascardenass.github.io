@@ -15,6 +15,8 @@ export type Dictionary = {
   };
   nav: {
     label: string;
+    /** Follows the name in the label of the logo link, e.g. "Nicolas Cardenas, home". */
+    home: string;
     about: string;
     skills: string;
     projects: string;
@@ -33,38 +35,32 @@ export type Dictionary = {
     switchDescription: string;
   };
   hero: {
-    greeting: string;
     role: string;
     pitch: string;
     viewProjects: string;
-    location: string;
+    /** Accessible name of the list of projects drawn as a busbar. */
+    busbarLabel: string;
   };
   about: {
-    eyebrow: string;
     title: string;
     paragraphs: readonly string[];
     facts: readonly { label: string; value: string }[];
   };
   skills: {
-    eyebrow: string;
     title: string;
-    /** Template with a `{group}` placeholder. */
-    groupSkillsLabel: string;
   };
   projects: {
-    eyebrow: string;
     title: string;
     filterLabel: string;
     all: string;
     /** Template with `{visible}` and `{total}` placeholders. */
     showing: string;
-    tagged: string;
-    technologies: string;
     viewRepository: string;
+    /** Screen-reader text after `viewRepository`. Template with a `{title}` placeholder. */
+    ofProject: string;
     status: Record<ProjectStatus, string>;
   };
   contact: {
-    eyebrow: string;
     title: string;
     text: string;
     sayHello: string;
@@ -75,5 +71,10 @@ export type Dictionary = {
     rights: string;
     email: string;
     backToTop: string;
+  };
+  notFound: {
+    title: string;
+    text: string;
+    backHome: string;
   };
 };

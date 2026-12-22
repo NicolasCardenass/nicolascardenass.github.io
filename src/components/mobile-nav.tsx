@@ -6,7 +6,7 @@ import type { NavItem } from "@/lib/nav";
 /** Disclosure menu for small screens, where the inline nav is hidden. */
 type MobileNavProps = {
   items: readonly NavItem[];
-  labels: { openMenu: string; closeMenu: string };
+  labels: { label: string; openMenu: string; closeMenu: string };
 };
 
 export function MobileNav({ items, labels }: MobileNavProps) {
@@ -29,7 +29,7 @@ export function MobileNav({ items, labels }: MobileNavProps) {
   }, [open]);
 
   return (
-    <div className="sm:hidden">
+    <div className="md:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -37,37 +37,40 @@ export function MobileNav({ items, labels }: MobileNavProps) {
         aria-controls={menuId}
         aria-label={open ? labels.closeMenu : labels.openMenu}
         onClick={() => setOpen((value) => !value)}
-        className="border-border text-muted hover:text-foreground inline-flex size-9 items-center justify-center rounded-full border transition-colors"
+        className="tool"
       >
         <svg
-          viewBox="0 0 24 24"
-          className="size-4"
-          fill="none"
+          viewBox="0 0 20 20"
+          width="20"
+          height="20"
           stroke="currentColor"
           strokeWidth="2"
           aria-hidden="true"
         >
-          {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          {open ? <path d="M4 4l12 12M16 4L4 16" /> : <path d="M2 5h16M2 10h16M2 15h16" />}
         </svg>
       </button>
 
-      <ul
+      <nav
         id={menuId}
+        aria-label={labels.label}
         hidden={!open}
-        className="border-border bg-background absolute inset-x-0 top-16 border-b px-6 py-3"
+        className="border-line bg-ground absolute inset-x-0 top-full z-10 border-y px-(--gutter) py-2"
       >
-        {items.map((item) => (
-          <li key={item.href}>
-            <a
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className="text-muted hover:text-foreground block py-3 text-base transition-colors"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+        <ul>
+          {items.map((item) => (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="block py-3 decoration-2 hover:underline"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

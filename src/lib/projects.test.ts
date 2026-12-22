@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { collectTags, filterByTag, projects, repoUrl, type Project } from "./projects";
+import {
+  collectFilters,
+  feederProjects,
+  filterByTag,
+  portfolioSlug,
+  projects,
+  repoUrl,
+  tagLabel,
+  type Project,
+} from "./projects";
 
 const sample: Project[] = [
   {
@@ -25,13 +34,32 @@ const sample: Project[] = [
   },
 ];
 
-describe("collectTags", () => {
-  it("returns unique tags ordered by frequency, then alphabetically", () => {
-    expect(collectTags(sample)).toEqual(["AI", "Python", "CLI", "Web"]);
+describe("collectFilters", () => {
+  it("offers only the filter tags that some project uses", () => {
+    expect(collectFilters(sample)).toEqual(["AI"]);
+    expect(collectFilters([])).toEqual([]);
   });
 
-  it("returns an empty list when there are no projects", () => {
-    expect(collectTags([])).toEqual([]);
+  it("offers the three areas of the site, in order", () => {
+    expect(collectFilters(projects)).toEqual(["AI", "Full-stack", "Engineering"]);
+  });
+});
+
+describe("tagLabel", () => {
+  it("translates a tag, or returns it as is when it is the same in every language", () => {
+    expect(tagLabel("Engineering", "pt")).toBe("Engenharia");
+    expect(tagLabel("Engineering", "en")).toBe("Engineering");
+    expect(tagLabel("Python", "pt")).toBe("Python");
+  });
+});
+
+describe("feederProjects", () => {
+  it("leaves out the portfolio, which is the busbar, and keeps the order", () => {
+    const slugs = projects.map((p) => p.slug);
+    expect(slugs).toContain(portfolioSlug);
+    expect(feederProjects(projects).map((p) => p.slug)).toEqual(
+      slugs.filter((slug) => slug !== portfolioSlug),
+    );
   });
 });
 

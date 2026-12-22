@@ -1,0 +1,138 @@
+/*
+ * Busbar: a single-line diagram with one feeder per project. The breaker shows the status, which is
+ * also written next to it: closed (completed), half (in progress) or open (planned).
+ * On small screens the bar turns down the left edge and each feeder becomes a row.
+ */
+@layer components {
+  .name-wrap {
+    container-type: inline-size;
+  }
+
+  /* Sized against the bar below it, so the name always spans the full width. */
+  .name {
+    margin-left: -0.065em;
+    padding-bottom: 0.16em;
+    font-size: 18.2cqi;
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 0.92;
+    word-spacing: 0;
+  }
+
+  .bus {
+    height: 8px;
+    background: var(--ink);
+  }
+
+  .feeders {
+    border-left: 8px solid var(--ink);
+    padding-block: var(--space-3);
+  }
+
+  .feeder {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+  }
+
+  .wire {
+    flex: none;
+    width: 24px;
+    height: var(--stroke-feeder);
+    background: var(--accent);
+  }
+
+  .wire-out {
+    width: 14px;
+  }
+
+  .breaker {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: var(--stroke-feeder) solid var(--accent);
+    background: var(--accent);
+  }
+
+  .breaker-sm {
+    width: 13px;
+    height: 13px;
+    border-width: 2.5px;
+  }
+
+  [data-status="in-progress"] > .breaker {
+    background: linear-gradient(to top, var(--accent) 50%, var(--ground) 50%);
+  }
+
+  [data-status="planned"] > .breaker {
+    background: var(--ground);
+  }
+
+  [data-status="planned"] > .wire-out {
+    background: repeating-linear-gradient(to right, var(--accent) 0 3px, transparent 3px 6px);
+  }
+
+  .feeder-label {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-left: var(--space-3);
+    line-height: 1.3;
+  }
+
+  .feeder:hover .feeder-name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+
+  @variant md {
+    .name {
+      margin-left: -0.08em;
+      padding-bottom: 0.1em;
+      font-size: 9.83cqi;
+      line-height: 0.78;
+      white-space: nowrap;
+    }
+
+    .bus {
+      height: var(--stroke-bus);
+    }
+
+    /* --feeders is the number of projects, set by the component. */
+    .feeders {
+      display: grid;
+      grid-template-columns: repeat(var(--feeders), minmax(0, 1fr));
+      border-left: 0;
+      padding-block: 0;
+    }
+
+    .feeder {
+      display: block;
+      padding-right: var(--space-3);
+    }
+
+    .wire {
+      width: var(--stroke-feeder);
+      height: 32px;
+      margin-left: 6.5px;
+    }
+
+    .wire-out {
+      height: 24px;
+    }
+
+    [data-status="planned"] > .wire-out {
+      background: repeating-linear-gradient(to bottom, var(--accent) 0 4px, transparent 4px 8px);
+    }
+
+    .feeder-label {
+      display: block;
+      margin-top: var(--space-2);
+      margin-left: 0;
+    }
+  }
+}

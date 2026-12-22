@@ -1,50 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { ProjectCard } from "@/components/project-card";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
-import { collectTags, filterByTag, type Project } from "@/lib/projects";
+import { collectFilters, filterByTag, tagLabel, type Project } from "@/lib/projects";
 
 type ProjectGridProps = {
+  /** Section heading, shown on the same line as the filters. */
+  heading?: ReactNode;
   projects: readonly Project[];
   locale: Locale;
   labels: Dictionary["projects"];
   newTabHint: string;
 };
 
-export function ProjectGrid({ projects, locale, labels, newTabHint }: ProjectGridProps) {
+export function ProjectGrid({ heading, projects, locale, labels, newTabHint }: ProjectGridProps) {
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const tags = collectTags(projects);
   const visible = filterByTag(projects, activeTag);
+
+  // A link to a project (from the busbar) must work even when the filter hides that project:
+  // clear the filter before the browser follows the link and looks for the row.
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      const target = link?.getAttribute("href");
+      if (projects.some(({ slug }) => target === `#${slug}`)) flushSync(() => setActiveTag(null));
+    }
+
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [projects]);
 
   return (
     <div>
-      <div role="group" aria-label={labels.filterLabel} className="flex flex-wrap gap-2">
-        <FilterButton active={activeTag === null} onClick={() => setActiveTag(null)}>
-          {labels.all}
-        </FilterButton>
-        {tags.map((tag) => (
-          <FilterButton
-            key={tag}
-            active={activeTag === tag}
-            onClick={() => setActiveTag((current) => (current === tag ? null : tag))}
-          >
-            {tag}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4">
+        {heading}
+        <div role="group" aria-label={labels.filterLabel} className="flex flex-wrap gap-x-6">
+          <FilterButton active={activeTag === null} onClick={() => setActiveTag(null)}>
+            {labels.all}
           </FilterButton>
-        ))}
+          {collectFilters(projects).map((tag) => (
+            <FilterButton
+              key={tag}
+              active={activeTag === tag}
+              onClick={() => setActiveTag((current) => (current === tag ? null : tag))}
+            >
+              {tagLabel(tag, locale)}
+            </FilterButton>
+          ))}
+        </div>
       </div>
 
-      <p className="text-muted mt-4 text-sm" aria-live="polite">
+      <p className="sr-only" role="status">
         {format(labels.showing, { visible: visible.length, total: projects.length })}
-        {activeTag !== null && (
-          <>
-            {" "}
-            {labels.tagged} <span className="text-foreground font-medium">{activeTag}</span>
-          </>
-        )}
       </p>
 
-      <ul className="mt-6 grid gap-4 md:grid-cols-2">
+      <ul className="border-line mt-6 border-b">
         {visible.map((project) => (
           <li key={project.slug}>
             <ProjectCard
@@ -63,7 +75,7 @@ export function ProjectGrid({ projects, locale, labels, newTabHint }: ProjectGri
 type FilterButtonProps = {
   active: boolean;
   onClick: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 function FilterButton({ active, onClick, children }: FilterButtonProps) {
@@ -72,11 +84,7 @@ function FilterButton({ active, onClick, children }: FilterButtonProps) {
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-        active
-          ? "border-accent bg-accent text-accent-foreground"
-          : "border-border text-muted hover:border-foreground/40 hover:text-foreground"
-      }`}
+      className="text-muted hover:text-ink aria-pressed:border-ink aria-pressed:text-ink aria-pressed:font-strong min-h-11 border-b-3 border-transparent"
     >
       {children}
     </button>

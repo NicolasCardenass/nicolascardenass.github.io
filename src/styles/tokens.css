@@ -1,0 +1,136 @@
+/* Visual identity of Nicolas Cardenas: values shared by all his projects.
+ *
+ * Theme: follows the system. To pin it, set data-theme="light" or data-theme="dark" on <html>.
+ * Project: data-project="realtime-chat" (the repository name) sets --accent.
+ * Each color is written once: light-dark(light, dark). The build rewrites light-dark() into
+ * custom properties, so older browsers get the same colors.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Base */
+  --ground: light-dark(#e3e7e6, #0e2a33);
+  --surface: light-dark(#f5f7f6, #153742);
+  --sunken: light-dark(#d5dbda, #0a212a);
+  --ink: light-dark(#0e2e38, #e6edec);
+  --muted: light-dark(#45606a, #a3b8bd);
+  --line: light-dark(#b7c2c3, #2f5461); /* divider, never the only border of a control */
+  --control: light-dark(#647a82, #7593a0); /* border of fields and buttons, 3:1 or more */
+
+  /* One feeder per project. The portfolio is the busbar: it uses the ink. */
+  --accent-docs-rag: light-dark(#6f5900, #e9bc4b);
+  --accent-finflow: light-dark(#1a6a33, #7dd08e);
+  --accent-ai-agent-api: light-dark(#a6195f, #ff93bf);
+  --accent-realtime-chat: light-dark(#a63800, #ff9e63);
+  --accent-atp-pl4-toolkit: light-dark(#1d50c0, #98b6ff);
+  --accent-transient-ai: light-dark(#00677a, #5ed0e6);
+  --accent-maint-tracker: light-dark(#6a40ac, #c9adf7);
+
+  /* System states: always with text or an icon next to them. */
+  --danger: light-dark(#b3202c, #ff9a97);
+  --warning: light-dark(#6f5900, #e9bc4b);
+  --success: light-dark(#1a6a33, #7dd08e);
+
+  /* Text on --ink, --accent, --danger, --warning or --success. */
+  --on-fill: light-dark(#f5f7f6, #0e2a33);
+
+  /* The mark is the same in both themes; only its blade changes, with the project. */
+  --mark-tile: #0e2e38;
+  --mark-bars: #e6edec;
+
+  /* Type */
+  --font-sans: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Red Hat Mono Variable", "Red Hat Mono", ui-monospace, Menlo, Consolas, monospace;
+  --word-space: 0.05em; /* Archivo's space is narrow; the name uses 0 */
+  --width-title: 120%;
+  --width-text: 100%;
+  --width-data: 88%;
+  --weight-text: 400;
+  --weight-strong: 600;
+  --weight-title: 680;
+
+  --text-sm: 0.875rem; /* 14px: the smallest size allowed */
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2.125rem;
+  --text-3xl: 3rem;
+  --leading-tight: 1.05;
+  --leading-title: 1.2;
+  --leading-text: 1.55;
+  --measure: 66ch;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-18: 4.5rem;
+  --space-28: 7rem;
+  --page: 70rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  /* Shape */
+  --radius-control: 2px;
+  --radius-panel: 4px;
+  --radius-person: 50%;
+  --stroke-line: 1px;
+  --stroke-feeder: 3px;
+  --stroke-bus: 10px;
+  --stroke-bus-app: 6px;
+
+  --focus: 2px solid var(--ink);
+  --focus-offset: 3px;
+  --motion: 140ms ease-out;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root,
+[data-project="nicolascardenass.github.io"] {
+  --accent: var(--ink);
+}
+
+[data-project="docs-rag"] {
+  --accent: var(--accent-docs-rag);
+}
+
+[data-project="finflow"] {
+  --accent: var(--accent-finflow);
+}
+
+[data-project="ai-agent-api"] {
+  --accent: var(--accent-ai-agent-api);
+}
+
+[data-project="realtime-chat"] {
+  --accent: var(--accent-realtime-chat);
+}
+
+[data-project="atp-pl4-toolkit"] {
+  --accent: var(--accent-atp-pl4-toolkit);
+}
+
+[data-project="transient-ai"] {
+  --accent: var(--accent-transient-ai);
+}
+
+[data-project="maint-tracker"] {
+  --accent: var(--accent-maint-tracker);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

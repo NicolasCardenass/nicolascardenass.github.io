@@ -63,31 +63,56 @@ function describeViolations(violations: axe.Result[]): string[] {
   );
 }
 
+/** Opens a page of the export, checks that it is the intended one, and returns its violations. */
+async function check(
+  path: string,
+  lang: string,
+  theme: Theme,
+  viewport: keyof typeof viewports,
+  prepare?: (page: Page) => Promise<void>,
+) {
+  const page = await browser.newPage({
+    colorScheme: theme,
+    reducedMotion: "reduce",
+    viewport: viewports[viewport],
+  });
+
+  try {
+    const missing = await serveExport(page);
+    await page.goto(origin + path, { waitUntil: "networkidle" });
+
+    // Make sure the intended page and theme are the ones being checked.
+    const html = page.locator("html");
+    expect(await html.getAttribute("lang")).toBe(lang);
+    expect(await html.getAttribute("data-theme")).toBe(theme);
+
+    expect(missing).toEqual([]);
+
+    await prepare?.(page);
+    await page.evaluate(axe.source);
+    const { violations } = await page.evaluate(() => window.axe.run());
+    return describeViolations(violations);
+  } finally {
+    await page.close();
+  }
+}
+
 describe("accessibility of the exported site", () => {
   it.each(combinations)("$locale, $theme theme, $viewport", async ({ locale, theme, viewport }) => {
-    const page = await browser.newPage({
-      colorScheme: theme,
-      reducedMotion: "reduce",
-      viewport: viewports[viewport],
+    expect(await check(localePath[locale], htmlLang[locale], theme, viewport)).toEqual([]);
+  });
+
+  it.each(themes)("open mobile menu, %s theme", async (theme) => {
+    const violations = await check("/", htmlLang.en, theme, "mobile", async (page) => {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      expect(await page.getByRole("navigation", { name: "Main" }).isVisible()).toBe(true);
     });
+    expect(violations).toEqual([]);
+  });
 
-    try {
-      const missing = await serveExport(page);
-      await page.goto(origin + localePath[locale], { waitUntil: "networkidle" });
-
-      // Make sure the intended page and theme are the ones being checked.
-      const html = page.locator("html");
-      expect(await html.getAttribute("lang")).toBe(htmlLang[locale]);
-      expect(await html.getAttribute("data-theme")).toBe(theme);
-
-      expect(missing).toEqual([]);
-
-      await page.evaluate(axe.source);
-      const { violations } = await page.evaluate(() => window.axe.run());
-
-      expect(describeViolations(violations)).toEqual([]);
-    } finally {
-      await page.close();
+  it.each(themes)("404 page, %s theme", async (theme) => {
+    for (const viewport of ["desktop", "mobile"] as const) {
+      expect(await check("/404.html", htmlLang.en, theme, viewport)).toEqual([]);
     }
   });
 });

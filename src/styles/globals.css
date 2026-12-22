@@ -1,70 +1,163 @@
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./font-fallback.css";
+@import "./busbar.css";
 
-/* Dark mode follows the `data-theme` attribute set on <html>. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-:root,
-[data-theme="light"] {
-  color-scheme: light;
-  --background: #fafafa;
-  --surface: #ffffff;
-  --foreground: #18181b;
-  --muted: #52525b;
-  --border: #e4e4e7;
-  --accent: #2563eb;
-  --accent-foreground: #ffffff;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #09090b;
-  --surface: #18181b;
-  --foreground: #f4f4f5;
-  --muted: #a1a1aa;
-  --border: #27272a;
-  --accent: #60a5fa;
-  --accent-foreground: #09090b;
-}
-
+/*
+ * Utilities only know the values in tokens.css: the default Tailwind palette, sizes and radii are
+ * cleared, so a one-off color such as `text-blue-500` does not compile to anything.
+ */
 @theme inline {
-  --color-background: var(--background);
+  --color-*: initial;
+  --color-ground: var(--ground);
   --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-border: var(--border);
+  --color-line: var(--line);
+  --color-control: var(--control);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-on-fill: var(--on-fill);
+
+  --text-*: initial;
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+  --text-3xl: var(--text-3xl);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-weight-*: initial;
+  --font-weight-normal: var(--weight-text);
+  --font-weight-strong: var(--weight-strong);
+
+  --radius-*: initial;
+  --radius-control: var(--radius-control);
+  --shadow-*: initial;
+
+  /* 58 and 66 characters of Archivo. In em, because `ch` changes with the fallback font. */
+  --container-short: 33.234em;
+  --container-text: 37.818em;
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 52rem;
+  --breakpoint-lg: 62rem;
 }
 
-@utility container-page {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 64rem;
-  padding-inline: 1.5rem;
-}
-
-::selection {
-  background: color-mix(in oklab, var(--accent) 30%, transparent);
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
   html {
-    scroll-behavior: auto !important;
+    background: var(--ground);
+    scroll-behavior: smooth;
   }
 
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  body {
+    color: var(--ink);
+    font: var(--weight-text) var(--text-base) / var(--leading-text) var(--font-sans);
+    word-spacing: var(--word-space);
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  p,
+  dd {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--on-fill);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    margin-inline: auto;
+    max-width: calc(var(--page) + 2 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    padding-top: var(--space-18);
+    scroll-margin-top: calc(-1 * var(--space-6));
+
+    @variant md {
+      padding-top: var(--space-28);
+      scroll-margin-top: calc(-1 * var(--space-12));
+    }
+  }
+
+  .title {
+    font-stretch: var(--width-title);
+    font-weight: var(--weight-title);
+    letter-spacing: -0.01em;
+    line-height: var(--leading-title);
+    text-wrap: balance;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--control);
+    border-radius: var(--radius-control);
+    padding-inline: var(--space-6);
+    font-weight: var(--weight-strong);
+    transition:
+      background-color var(--motion),
+      border-color var(--motion);
+  }
+
+  .btn:hover {
+    border-color: var(--ink);
+  }
+
+  .btn-fill {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-fill);
+  }
+
+  .btn-fill:hover {
+    border-color: transparent;
+    background: color-mix(in oklab, var(--accent) 86%, var(--ground));
+  }
+
+  /* Header control with a 44px target: language, theme and menu. */
+  .tool {
+    display: grid;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+    border-radius: var(--radius-control);
+    font-weight: var(--weight-strong);
+  }
+
+  .tool:hover {
+    background: var(--sunken);
   }
 }

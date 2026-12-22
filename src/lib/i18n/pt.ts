@@ -12,6 +12,7 @@ export const pt: Dictionary = {
   },
   nav: {
     label: "Principal",
+    home: "início",
     about: "Sobre",
     skills: "Habilidades",
     projects: "Projetos",
@@ -28,15 +29,13 @@ export const pt: Dictionary = {
     switchDescription: "Read in English",
   },
   hero: {
-    greeting: "Olá, meu nome é",
-    role: "Estudante de Engenharia Elétrica · Software, IA e Sistemas",
+    role: "Estudante de Engenharia Elétrica. Software, IA e Sistemas.",
     pitch:
       "Desenvolvo aplicações web, APIs e ferramentas com inteligência artificial, levando para o software o jeito de pensar da engenharia sobre sistemas, sinais e confiabilidade.",
     viewProjects: "Ver projetos",
-    location: "Brasil",
+    busbarLabel: "Projetos e situação de cada um",
   },
   about: {
-    eyebrow: "01. Sobre",
     title: "Sobre mim",
     paragraphs: [
       "Sou estudante de Engenharia Elétrica com grande interesse em engenharia de software. Gosto de construir aplicações completas: interfaces web, APIs de back-end e ferramentas que usam modelos de linguagem (LLMs) para resolver problemas reais.",
@@ -46,26 +45,22 @@ export const pt: Dictionary = {
     facts: [
       {
         label: "Formação",
-        value: "Bacharelado em Engenharia Elétrica — Universidade Federal de Uberlândia (UFU)",
+        value: "Bacharelado em Engenharia Elétrica, Universidade Federal de Uberlândia (UFU)",
       },
       { label: "Foco", value: "Aplicações web, APIs e ferramentas com LLMs" },
       { label: "Também curto", value: "Sistemas embarcados, controle, IoT e análise de dados" },
     ],
   },
   skills: {
-    eyebrow: "02. Habilidades",
     title: "Tecnologias",
-    groupSkillsLabel: "Habilidades de {group}",
   },
   projects: {
-    eyebrow: "03. Projetos",
     title: "O que estou construindo",
-    filterLabel: "Filtrar projetos por tag",
+    filterLabel: "Filtrar projetos por área",
     all: "Todos",
     showing: "Mostrando {visible} de {total} projetos",
-    tagged: "com a tag",
-    technologies: "Tecnologias",
     viewRepository: "Ver repositório",
+    ofProject: "de {title}",
     status: {
       completed: "Concluído",
       "in-progress": "Em andamento",
@@ -73,7 +68,6 @@ export const pt: Dictionary = {
     },
   },
   contact: {
-    eyebrow: "04. Contato",
     title: "Vamos conversar",
     text: "Estou aberto a estágios e oportunidades júnior em engenharia de software, além de colaborações em projetos interessantes. O jeito mais rápido de falar comigo é por e-mail.",
     sayHello: "Enviar e-mail",
@@ -82,6 +76,11 @@ export const pt: Dictionary = {
     label: "Rodapé",
     rights: "© {year} {name}. Publicado sob a Licença MIT.",
     email: "E-mail",
-    backToTop: "Voltar ao topo ↑",
+    backToTop: "Voltar ao topo",
+  },
+  notFound: {
+    title: "Página não encontrada",
+    text: "Este endereço não existe neste site. Ele pode ter sido digitado errado ou removido.",
+    backHome: "Ir para a página inicial",
   },
 };

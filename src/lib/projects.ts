@@ -1,15 +1,32 @@
-import type { Localized } from "./i18n/config";
+import type { Locale, Localized } from "./i18n/config";
 import { site } from "./site";
 
 export type ProjectStatus = "completed" | "in-progress" | "planned";
 
 export type Project = {
-  /** Repository name on GitHub, also used as a stable key. */
+  /**
+   * Repository name on GitHub, also used as a stable key and as the anchor of the project's row.
+   * Its color is `--accent-<slug>` in `styles/tokens.css`; without one, it is drawn in ink.
+   */
   slug: string;
   title: string;
   description: Localized;
   tags: readonly string[];
   status: ProjectStatus;
+};
+
+/** The site itself. On the home page it is the busbar the other projects branch from. */
+export const portfolioSlug = "nicolascardenass.github.io";
+
+/** Tags offered as filters, in display order. The other tags are only shown. */
+const filterTags: readonly string[] = ["AI", "Full-stack", "Engineering"];
+
+/** Tags that are not written the same way in every language. */
+const tagLabels: Readonly<Record<string, Localized>> = {
+  AI: { en: "AI", pt: "IA" },
+  "LLM Agents": { en: "LLM Agents", pt: "Agentes de LLM" },
+  Engineering: { en: "Engineering", pt: "Engenharia" },
+  Data: { en: "Data", pt: "Dados" },
 };
 
 export const projects: readonly Project[] = [
@@ -99,17 +116,18 @@ export function repoUrl(project: Pick<Project, "slug">): string {
   return `${site.githubUrl}/${project.slug}`;
 }
 
-/** Unique tags across all projects, ordered by how many projects use them. */
-export function collectTags(items: readonly Project[]): string[] {
-  const counts = new Map<string, number>();
-  for (const project of items) {
-    for (const tag of project.tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
-  }
-  return [...counts.entries()]
-    .sort(([tagA, countA], [tagB, countB]) => countB - countA || tagA.localeCompare(tagB))
-    .map(([tag]) => tag);
+/** Projects drawn as feeders of the busbar: all of them but the portfolio, which is the bar. */
+export function feederProjects(items: readonly Project[]): readonly Project[] {
+  return items.filter((project) => project.slug !== portfolioSlug);
+}
+
+/** Filters that match at least one project, so none of them leads to an empty list. */
+export function collectFilters(items: readonly Project[]): string[] {
+  return filterTags.filter((tag) => items.some((project) => project.tags.includes(tag)));
+}
+
+export function tagLabel(tag: string, locale: Locale): string {
+  return tagLabels[tag]?.[locale] ?? tag;
 }
 
 /** Projects that include the given tag; `null` means no filter. */
