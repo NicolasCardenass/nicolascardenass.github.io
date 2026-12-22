@@ -3,7 +3,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { repoUrl, type Project, type ProjectStatus } from "@/lib/projects";
 
 const statusStyles: Record<ProjectStatus, string> = {
-  completed: "border-emerald-500/40 text-emerald-600 dark:text-emerald-400",
+  completed: "border-emerald-500/40 text-emerald-700 dark:text-emerald-400",
   "in-progress": "border-accent/40 text-accent",
   planned: "border-border text-muted",
 };

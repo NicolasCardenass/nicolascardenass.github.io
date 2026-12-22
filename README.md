@@ -23,7 +23,8 @@ published as a static site on GitHub Pages, in English and Brazilian Portuguese.
   correct `lang`, canonical URL and `hreflang` alternates.
 - **Filterable projects** — project cards with status badges and a tag filter.
 - **Accessible** — semantic HTML, skip link, keyboard-friendly mobile menu, visible focus styles,
-  `prefers-reduced-motion` support; audited with axe-core with no violations.
+  `prefers-reduced-motion` support. CI runs axe-core on both language pages, in both themes, and
+  fails on any violation.
 - **SEO-ready** — metadata, Open Graph/Twitter cards with a generated preview image, sitemap and
   robots.txt.
 - **Tested and automated** — unit and component tests, plus CI on every push and automatic
@@ -46,14 +47,14 @@ published as a static site on GitHub Pages, in English and Brazilian Portuguese.
 
 ## Tech stack
 
-| Area      | Tools                                                               |
-| --------- | ------------------------------------------------------------------- |
-| Framework | [Next.js](https://nextjs.org/) 16 (App Router, `output: "export"`)  |
-| Language  | TypeScript (strict mode)                                            |
-| Styling   | Tailwind CSS v4, CSS custom properties as design tokens, Fontsource |
-| Testing   | Vitest, React Testing Library, user-event, jsdom                    |
-| Quality   | ESLint (Next.js config), Prettier, `tsc --noEmit`                   |
-| CI/CD     | GitHub Actions, GitHub Pages                                        |
+| Area      | Tools                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Framework | [Next.js](https://nextjs.org/) 16 (App Router, `output: "export"`)     |
+| Language  | TypeScript (strict mode)                                               |
+| Styling   | Tailwind CSS v4, CSS custom properties as design tokens, Fontsource    |
+| Testing   | Vitest, React Testing Library, user-event, jsdom, Playwright, axe-core |
+| Quality   | ESLint (Next.js config), Prettier, `tsc --noEmit`                      |
+| CI/CD     | GitHub Actions, GitHub Pages                                           |
 
 ## Architecture
 
@@ -112,6 +113,8 @@ src/
 │   └── theme.ts         # Theme storage key and pre-paint script
 ├── styles/globals.css   # Tailwind, design tokens, global styles
 └── test/setup.ts
+
+e2e/a11y.test.ts         # axe-core check of the exported site
 ```
 
 ## Technical decisions
@@ -144,17 +147,18 @@ npm run dev        # http://localhost:3000
 
 ## Scripts
 
-| Script                  | Description                              |
-| ----------------------- | ---------------------------------------- |
-| `npm run dev`           | Start the development server             |
-| `npm run build`         | Build the static site into `out/`        |
-| `npm run start`         | Serve the exported site locally          |
-| `npm run lint`          | Run ESLint                               |
-| `npm run typecheck`     | Type-check the project with `tsc`        |
-| `npm test`              | Run unit tests with Vitest               |
-| `npm run test:coverage` | Run tests with a coverage report         |
-| `npm run format`        | Format all files with Prettier           |
-| `npm run format:check`  | Check formatting without writing changes |
+| Script                  | Description                                    |
+| ----------------------- | ---------------------------------------------- |
+| `npm run dev`           | Start the development server                   |
+| `npm run build`         | Build the static site into `out/`              |
+| `npm run start`         | Serve the exported site locally                |
+| `npm run lint`          | Run ESLint                                     |
+| `npm run typecheck`     | Type-check the project with `tsc`              |
+| `npm test`              | Run unit tests with Vitest                     |
+| `npm run test:coverage` | Run tests with a coverage report               |
+| `npm run test:a11y`     | Check the built site with axe-core in Chromium |
+| `npm run format`        | Format all files with Prettier                 |
+| `npm run format:check`  | Check formatting without writing changes       |
 
 ## Testing
 
@@ -167,12 +171,25 @@ npm run test:coverage    # with coverage report in coverage/
 Tests cover the project helpers and data integrity, dictionary parity between languages, the project
 filter (including the Portuguese version), the theme toggle and the mobile menu.
 
+### Accessibility check
+
+```bash
+npx playwright install chromium   # first time only
+npm run build
+npm run test:a11y
+```
+
+This opens the exported site in Chromium and runs the default axe-core rules, color contrast
+included, on `/` and `/pt/` in the light and dark themes, at desktop and mobile widths. It checks
+the pages as they load, not the open mobile menu or the 404 page. To use a Chromium that is already
+installed, set `CHROMIUM_PATH` to its executable.
+
 ## Deployment
 
 Every push to `main` triggers two workflows:
 
-- [CI](./.github/workflows/ci.yml): lint, formatting check, type-check, tests with coverage and a
-  production build. Also runs on pull requests.
+- [CI](./.github/workflows/ci.yml): lint, formatting check, type-check, tests with coverage, a
+  production build and the accessibility check. Also runs on pull requests.
 - [Deploy](./.github/workflows/deploy.yml): runs the tests, builds the static site into `out/` and
   publishes it to GitHub Pages.
 
@@ -194,9 +211,10 @@ Portfólio pessoal de **Nicolas Cardenas**, feito com Next.js, TypeScript e Tail
 como site estático no GitHub Pages, em inglês (`/`) e português (`/pt/`).
 
 **Principais recursos:** tema claro/escuro sem "piscar", duas versões de idioma geradas no build,
-filtro de projetos por tag, acessibilidade auditada com axe-core, SEO com imagem de prévia para
-redes sociais, testes automatizados com Vitest e Testing Library, CI e deploy automático com GitHub
-Actions.
+filtro de projetos por tag, acessibilidade verificada com axe-core no CI, SEO com imagem de prévia
+para redes sociais, testes automatizados com Vitest e Testing Library, CI e deploy automático com
+GitHub Actions.
 
 **Para rodar localmente:** com Node.js 22+, execute `npm install` e `npm run dev` e acesse
-<http://localhost:3000>. Os testes rodam com `npm test`.
+<http://localhost:3000>. Os testes rodam com `npm test` e a verificação de acessibilidade, com
+`npx playwright install chromium` (só na primeira vez), `npm run build` e `npm run test:a11y`.
