@@ -13,6 +13,7 @@ export function Projects({ dict, locale }: ProjectsProps) {
         projects={projects}
         locale={locale}
         labels={dict.projects}
+        sourceLabels={dict.sources}
         newTabHint={dict.common.opensInNewTab}
       />
     </section>

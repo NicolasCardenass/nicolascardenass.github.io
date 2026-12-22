@@ -27,6 +27,8 @@ published as a static site on GitHub Pages, in English and Brazilian Portuguese.
 - **Projects as a single-line diagram** — the name sits on a busbar and each project is a feeder with
   its own color and a breaker that shows its status: closed when completed, half when in progress,
   open when planned. The status is always written next to it.
+- **Claims with a source** — each completed project points to the file in its repository that proves
+  one thing said about it, with a line copied from that file.
 - **Filterable projects** — the full list can be narrowed to AI, full-stack or engineering.
 - **Accessible** — semantic HTML, skip link, keyboard-friendly mobile menu, visible focus styles,
   `prefers-reduced-motion` support. CI runs axe-core on both language pages and the 404 page, in
@@ -36,7 +38,7 @@ published as a static site on GitHub Pages, in English and Brazilian Portuguese.
 - **Tested and automated** — unit and component tests, plus CI on every push and automatic
   deployment from `main`.
 
-![Project list with its four filters](./docs/screenshot-projects.png)
+![Project list with its four filters and the source file cited by each project](./docs/screenshot-projects.png)
 
 ![Portuguese version on a phone: home page, project list and dark theme](./docs/screenshot-mobile.png)
 
@@ -136,6 +138,10 @@ e2e/a11y.test.ts         # axe-core check of the exported site
   diagram, the list and the social preview image. A new project is drawn in ink until it gets an
   `--accent-<repository>` color in `tokens.css`. The diagram is a list of links with text, so
   screen readers get the same information.
+- **Sources next to the claim.** A project's `source` in `projects.ts` holds the words it proves, the
+  repository, the path on `main` and a line copied from the file. Tests check that every completed
+  project has one, that the words exist in both languages and that the path is well formed. They do
+  not open GitHub, so renaming a cited file means updating its path here.
 - **Text that does not move when the font loads.** Until Archivo arrives, the page uses Arial scaled
   to Archivo's measurements, with one ratio per text width, so lines break in the same places.
 - **One static page per language.** Instead of detecting the language in the browser, each locale is
@@ -224,10 +230,10 @@ Portfólio pessoal de **Nicolas Cardenas**, feito com Next.js, TypeScript e Tail
 como site estático no GitHub Pages, em inglês (`/`) e português (`/pt/`).
 
 **Principais recursos:** tema claro/escuro sem "piscar", duas versões de idioma geradas no build,
-projetos desenhados como um diagrama unifilar (um ramal por projeto, com a situação de cada um),
-filtro de projetos por área, acessibilidade verificada com axe-core no CI, SEO com imagem de prévia
-para redes sociais, testes automatizados com Vitest e Testing Library, CI e deploy automático com
-GitHub Actions.
+projetos desenhados como um diagrama unifilar (um ramal por projeto, com a situação de cada um), um
+arquivo do repositório como fonte de cada projeto concluído, filtro de projetos por área,
+acessibilidade verificada com axe-core no CI, SEO com imagem de prévia para redes sociais, testes
+automatizados com Vitest e Testing Library, CI e deploy automático com GitHub Actions.
 
 **Para rodar localmente:** com Node.js 22+, execute `npm install` e `npm run dev` e acesse
 <http://localhost:3000>. Os testes rodam com `npm test` e a verificação de acessibilidade, com

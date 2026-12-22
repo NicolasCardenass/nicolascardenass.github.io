@@ -3,6 +3,16 @@ import { site } from "./site";
 
 export type ProjectStatus = "completed" | "in-progress" | "planned";
 
+/** File on the `main` branch of a repository that proves something the site says. */
+export type Source = {
+  /** The words it proves, exactly as they appear in the text. */
+  claim: Localized;
+  repo: string;
+  path: string;
+  /** Copied from the file, to be read without opening it. One or two lines, joined by `\n`. */
+  excerpt: string;
+};
+
 export type Project = {
   /**
    * Repository name on GitHub, also used as a stable key and as the anchor of the project's row.
@@ -13,6 +23,8 @@ export type Project = {
   description: Localized;
   tags: readonly string[];
   status: ProjectStatus;
+  /** Completed projects only: what is still being built has nothing to prove yet. */
+  source?: Source;
 };
 
 /** The site itself. On the home page it is the busbar the other projects branch from. */
@@ -39,6 +51,12 @@ export const projects: readonly Project[] = [
     },
     tags: ["Next.js", "TypeScript", "Tailwind CSS", "Web"],
     status: "completed",
+    source: {
+      claim: { en: "deployed to GitHub Pages through CI", pt: "publicado no GitHub Pages via CI" },
+      repo: "nicolascardenass.github.io",
+      path: ".github/workflows/deploy.yml",
+      excerpt: "name: Deploy to GitHub Pages",
+    },
   },
   {
     slug: "docs-rag",
@@ -49,6 +67,12 @@ export const projects: readonly Project[] = [
     },
     tags: ["AI", "Python", "FastAPI", "Next.js"],
     status: "completed",
+    source: {
+      claim: { en: "source citations", pt: "citação das fontes" },
+      repo: "docs-rag",
+      path: "backend/src/docs_rag/chat.py",
+      excerpt: "Cite every statement with the number of its passage",
+    },
   },
   {
     slug: "finflow",
@@ -59,6 +83,12 @@ export const projects: readonly Project[] = [
     },
     tags: ["Full-stack", "NestJS", "Next.js", "PostgreSQL", "Mobile"],
     status: "completed",
+    source: {
+      claim: { en: "bank statement import", pt: "importação de extratos" },
+      repo: "finflow",
+      path: "apps/api/src/imports/csv-statement.ts",
+      excerpt: "Parser for bank statement CSV exports.",
+    },
   },
   {
     slug: "ai-agent-api",
@@ -69,6 +99,15 @@ export const projects: readonly Project[] = [
     },
     tags: ["AI", "LLM Agents", "Python", "FastAPI"],
     status: "completed",
+    source: {
+      claim: {
+        en: "measures tool-selection accuracy",
+        pt: "mede a precisão na escolha de ferramentas",
+      },
+      repo: "ai-agent-api",
+      path: "src/agent_api/evaluation.py",
+      excerpt: "tool_selection_accuracy: float",
+    },
   },
   {
     slug: "realtime-chat",
@@ -79,6 +118,15 @@ export const projects: readonly Project[] = [
     },
     tags: ["Full-stack", "WebSockets", "Redis", "Docker"],
     status: "completed",
+    source: {
+      claim: {
+        en: "two server replicas behind nginx",
+        pt: "duas réplicas do servidor atrás do nginx",
+      },
+      repo: "realtime-chat",
+      path: "deploy/nginx.conf",
+      excerpt: "server server-1:4000\nserver server-2:4000",
+    },
   },
   {
     slug: "atp-pl4-toolkit",
@@ -112,8 +160,22 @@ export const projects: readonly Project[] = [
   },
 ];
 
+/** Sources for the "About me" text. Few on purpose: it has to stay easy to read. */
+export const aboutSources: readonly Source[] = [
+  {
+    claim: { en: "automated tests", pt: "testes automatizados" },
+    repo: "finflow",
+    path: ".github/workflows/ci.yml",
+    excerpt: "run: pnpm test",
+  },
+];
+
 export function repoUrl(project: Pick<Project, "slug">): string {
   return `${site.githubUrl}/${project.slug}`;
+}
+
+export function sourceUrl({ repo, path }: Pick<Source, "repo" | "path">): string {
+  return `${repoUrl({ slug: repo })}/blob/main/${path}`;
 }
 
 /** Projects drawn as feeders of the busbar: all of them but the portfolio, which is the bar. */

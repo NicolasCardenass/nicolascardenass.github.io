@@ -12,10 +12,18 @@ type ProjectGridProps = {
   projects: readonly Project[];
   locale: Locale;
   labels: Dictionary["projects"];
+  sourceLabels: Dictionary["sources"];
   newTabHint: string;
 };
 
-export function ProjectGrid({ heading, projects, locale, labels, newTabHint }: ProjectGridProps) {
+export function ProjectGrid({
+  heading,
+  projects,
+  locale,
+  labels,
+  sourceLabels,
+  newTabHint,
+}: ProjectGridProps) {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const visible = filterByTag(projects, activeTag);
 
@@ -63,6 +71,7 @@ export function ProjectGrid({ heading, projects, locale, labels, newTabHint }: P
               project={project}
               locale={locale}
               labels={labels}
+              sourceLabels={sourceLabels}
               newTabHint={newTabHint}
             />
           </li>

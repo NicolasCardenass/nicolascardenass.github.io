@@ -67,6 +67,10 @@ export const en: Dictionary = {
       planned: "Planned",
     },
   },
+  sources: {
+    label: "Source",
+    ofClaim: "for “{claim}”",
+  },
   contact: {
     title: "Get in touch",
     text: "I'm open to internships and junior software engineering opportunities, as well as collaborations on interesting projects. The fastest way to reach me is by email.",

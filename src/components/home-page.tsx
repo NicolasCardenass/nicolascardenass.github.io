@@ -11,7 +11,7 @@ export function HomePage({ locale }: { locale: Locale }) {
   return (
     <>
       <Hero dict={dict} />
-      <About dict={dict} />
+      <About dict={dict} locale={locale} />
       <Skills dict={dict} locale={locale} />
       <Projects dict={dict} locale={locale} />
       <Contact dict={dict} />

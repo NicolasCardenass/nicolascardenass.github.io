@@ -19,6 +19,12 @@ const projects: Project[] = [
     description: { en: "An AI tool", pt: "Uma ferramenta de IA" },
     tags: ["AI"],
     status: "completed",
+    source: {
+      claim: { en: "AI tool", pt: "ferramenta de IA" },
+      repo: "ai-tool",
+      path: "src/tool.py",
+      excerpt: "def run_tool():",
+    },
   },
 ];
 
@@ -29,6 +35,7 @@ function renderGrid(locale: Locale = "en", items: readonly Project[] = projects)
       projects={items}
       locale={locale}
       labels={dict.projects}
+      sourceLabels={dict.sources}
       newTabHint={dict.common.opensInNewTab}
     />,
   );
@@ -99,10 +106,25 @@ describe("ProjectGrid", () => {
     expect(screen.getAllByRole("article")[0]).toHaveAttribute("id", "web-app");
   });
 
+  it("shows the source of a completed project next to its description", () => {
+    renderGrid("pt");
+
+    const [webApp, aiTool] = screen.getAllByRole("article");
+    expect(within(webApp).getAllByRole("link")).toHaveLength(1);
+
+    expect(within(aiTool).getByText("ferramenta de IA").tagName).toBe("STRONG");
+    expect(within(aiTool).getByText("de “ferramenta de IA”")).toBeInTheDocument();
+    expect(within(aiTool).getByText("def run_tool():")).toBeInTheDocument();
+    expect(within(aiTool).getByRole("link", { name: /^src\/tool\.py/ })).toHaveAttribute(
+      "href",
+      "https://github.com/NicolasCardenass/ai-tool/blob/main/src/tool.py",
+    );
+  });
+
   it("links each project to its repository in a new tab", () => {
     renderGrid();
 
-    const link = screen.getByRole("link", { name: /ai tool/i });
+    const link = screen.getByRole("link", { name: /view repository of ai tool/i });
     expect(link).toHaveAttribute("href", "https://github.com/NicolasCardenass/ai-tool");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -113,7 +135,7 @@ describe("ProjectGrid", () => {
 
     expect(screen.getByRole("button", { name: "Todos" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Mostrando 2 de 2 projetos");
-    expect(screen.getByText("Uma ferramenta de IA")).toBeInTheDocument();
+    expect(screen.getByText("Um app web")).toBeInTheDocument();
     expect(screen.getByText("Concluído")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /ver repositório de ai tool\s+\(abre em uma nova aba\)/i }),

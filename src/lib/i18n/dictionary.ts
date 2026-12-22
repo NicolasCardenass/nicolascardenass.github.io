@@ -60,6 +60,11 @@ export type Dictionary = {
     ofProject: string;
     status: Record<ProjectStatus, string>;
   };
+  sources: {
+    label: string;
+    /** Screen-reader text after `label`. Template with a `{claim}` placeholder. */
+    ofClaim: string;
+  };
   contact: {
     title: string;
     text: string;

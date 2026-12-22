@@ -1,4 +1,5 @@
 import { ExternalLink } from "@/components/external-link";
+import { CitedText, SourceNote } from "@/components/source";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { repoUrl, tagLabel, type Project } from "@/lib/projects";
 
@@ -6,11 +7,18 @@ type ProjectCardProps = {
   project: Project;
   locale: Locale;
   labels: Dictionary["projects"];
+  sourceLabels: Dictionary["sources"];
   newTabHint: string;
 };
 
 /** Row of the project list. The busbar links to it by the project's slug. */
-export function ProjectCard({ project, locale, labels, newTabHint }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  locale,
+  labels,
+  sourceLabels,
+  newTabHint,
+}: ProjectCardProps) {
   return (
     <article
       id={project.slug}
@@ -24,7 +32,23 @@ export function ProjectCard({ project, locale, labels, newTabHint }: ProjectCard
           {labels.status[project.status]}
         </p>
       </div>
-      <p className="max-w-short">{project.description[locale]}</p>
+      <div className="max-w-short grid content-start gap-3">
+        <p>
+          <CitedText
+            text={project.description[locale]}
+            sources={project.source ? [project.source] : []}
+            locale={locale}
+          />
+        </p>
+        {project.source && (
+          <SourceNote
+            source={project.source}
+            locale={locale}
+            labels={sourceLabels}
+            newTabHint={newTabHint}
+          />
+        )}
+      </div>
       <div className="text-sm md:col-start-2 lg:col-start-auto">
         <p className="text-muted">{project.tags.map((tag) => tagLabel(tag, locale)).join(", ")}</p>
         <ExternalLink

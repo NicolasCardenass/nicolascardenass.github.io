@@ -67,6 +67,10 @@ export const pt: Dictionary = {
       planned: "Planejado",
     },
   },
+  sources: {
+    label: "Fonte",
+    ofClaim: "de “{claim}”",
+  },
   contact: {
     title: "Vamos conversar",
     text: "Estou aberto a estágios e oportunidades júnior em engenharia de software, além de colaborações em projetos interessantes. O jeito mais rápido de falar comigo é por e-mail.",
