@@ -157,7 +157,7 @@ e2e/a11y.test.ts         # axe-core check of the exported site
 
 ## Getting started
 
-Requirements: Node.js 22+.
+Requirements: Node.js 22.22.2+ (in newer major versions, 24.15+ or 26+).
 
 ```bash
 npm install
@@ -235,6 +235,7 @@ arquivo do repositório como fonte de cada projeto concluído, filtro de projeto
 acessibilidade verificada com axe-core no CI, SEO com imagem de prévia para redes sociais, testes
 automatizados com Vitest e Testing Library, CI e deploy automático com GitHub Actions.
 
-**Para rodar localmente:** com Node.js 22+, execute `npm install` e `npm run dev` e acesse
-<http://localhost:3000>. Os testes rodam com `npm test` e a verificação de acessibilidade, com
-`npx playwright install chromium` (só na primeira vez), `npm run build` e `npm run test:a11y`.
+**Para rodar localmente:** com Node.js 22.22.2 ou mais (nas séries novas, 24.15+ ou 26+), execute
+`npm install` e `npm run dev` e acesse <http://localhost:3000>. Os testes rodam com `npm test` e a
+verificação de acessibilidade, com `npx playwright install chromium` (só na primeira vez),
+`npm run build` e `npm run test:a11y`.
