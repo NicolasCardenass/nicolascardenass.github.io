@@ -156,7 +156,7 @@ export const projects: readonly Project[] = [
       pt: "Sistema de ordens de manutenção com planos preventivos, indicadores MTBF/MTTR e consulta de ativos por QR code no celular.",
     },
     tags: ["Full-stack", "Django", "React", "Mobile"],
-    status: "planned",
+    status: "in-progress",
   },
 ];
 
